@@ -17,6 +17,12 @@ const passwordEncrypt = async (pwd) => {
 
 const passwordVerify = async (pwd, hashPwd) => {
   try {
+    console.log(
+      "hello reached to verify pwd is ",
+      pwd,
+      " hashed pwd is ",
+      hashPwd
+    );
     const verify = await bcrypt.compare(pwd, hashPwd);
     console.log("Verification status: ", verify);
     return verify;

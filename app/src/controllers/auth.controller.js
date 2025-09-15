@@ -26,6 +26,7 @@ const login = async (req, res) => {
   }
   console.log("no validation error");
   try {
+    console.log("hello reached");
     const data = await userLoginService(body.email, body.password);
     if (data.status) {
       return sendResponse(res, 200, "Login Successful", true, data.data);

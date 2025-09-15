@@ -6,7 +6,7 @@ import dotenv from "dotenv";
 dotenv.config();
 const userLoginService = async (email, password) => {
   const userModel = db.user;
-  const user = await userModel.findOne({
+  const user = await userModel.unscoped().findOne({
     where: {
       email: email,
     },

@@ -16,6 +16,7 @@ services:
       - app_network
     volumes:
       - ./app:/app       # map local folder to container
+    command: npm run dev
 
   mailer:
     build:
