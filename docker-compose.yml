@@ -1,0 +1,89 @@
+
+services:
+  app:
+    build:
+      context: ./app
+      dockerfile: Dockerfile
+    container_name: node_app
+    restart: always
+    env_file:
+      - .env
+    ports:
+      - "3000:3000"
+    depends_on:
+      - kafka
+    networks:
+      - app_network
+    volumes:
+      - ./app:/app       # map local folder to container
+
+  mailer:
+    build:
+      context: ./mailer
+      dockerfile: Dockerfile
+    container_name: mailer_worker
+    restart: always
+    env_file:
+      - .env
+    depends_on:
+      - kafka
+      - mailer_smtp
+    networks:
+      - app_network
+    volumes:
+      - ./mailer:/mailer
+
+    command: ["node", "worker.js"]
+
+  mailer_smtp:
+    image: mailhog/mailhog
+    restart: always
+    container_name: mailer_smtp
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+    networks:
+      - app_network
+
+
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.6.0
+    container_name: zookeeper
+    restart: always
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+    ports:
+      - "2181:2181"
+    networks:
+      - app_network
+    volumes:
+      - zookeeper_data:/var/lib/zookeeper/data
+
+  kafka:
+    image: confluentinc/cp-kafka:7.6.0
+    container_name: kafka
+    restart: always
+    depends_on:
+      - zookeeper
+    ports:
+      - "9092:9092"
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+    networks:
+      - app_network
+    volumes:
+      - kafka_data:/var/lib/kafka/data
+
+networks:
+  app_network:
+    driver: bridge
+
+volumes:
+  kafka_data:
+  zookeeper_data:
+

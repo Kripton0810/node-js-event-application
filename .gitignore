@@ -1,0 +1,11 @@
+# express js project .gitignore 
+node_modules
+.env
+dist
+node_modules/
+package-lock.json
+# README.md
+/app/node_modules
+/app/node_modules/*
+/mailer/node_modules
+/mailer/node_modules/*
